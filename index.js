@@ -31,28 +31,66 @@ async function query(sql, params) {
 
 app.use(express.json());
 
+// app.post("/api/sensor", async (req, res) => {
+//     console.log("Received body:", req.body);
+
+//     if (!req.body || req.body.lightLevel === undefined) {
+//         return res.status(400).json({
+//             message: "Missing light data",
+//             received: req.body
+//         });
+//     }
+
+//     const light = Number(req.body.lightLevel);
+
+//     if (!Number.isFinite(light)) {
+//         return res.status(400).json({
+//             message: "Invalid light data"
+//         });
+//     }
+
+//     const sql = `
+//         INSERT INTO arduino_input
+//         (light)
+//         VALUES (?)
+//     `;
 app.post("/api/sensor", async (req, res) => {
     console.log("Received body:", req.body);
 
-    if (!req.body || req.body.lightLevel === undefined) {
+    // Check that all three values exist
+    if (
+        !req.body ||
+        req.body.lightLevel === undefined ||
+        req.body.temperatureC === undefined ||
+        req.body.humidity === undefined
+    ) {
         return res.status(400).json({
-            message: "Missing light data",
+            message: "Missing sensor data",
             received: req.body
         });
     }
 
+    // Extract the individual values
     const light = Number(req.body.lightLevel);
+    const temperature = Number(req.body.temperatureC);
+    const humidity = Number(req.body.humidity);
 
-    if (!Number.isFinite(light)) {
+    // Validate the readings
+    if (
+        !Number.isFinite(light) ||
+        !Number.isFinite(temperature) ||
+        !Number.isFinite(humidity)
+    ) {
         return res.status(400).json({
-            message: "Invalid light data"
+            message: "Invalid sensor data"
         });
     }
 
+    // Insert all three readings
     const sql = `
         INSERT INTO arduino_input
-        (light)
-        VALUES (?)
+        (light, temperature, humidity)
+        VALUES (?, ?, ?)
     `;
 
     // twilio bit
@@ -88,6 +126,25 @@ app.post("/api/sensor", async (req, res) => {
         res.status(500).json({
             message: "Database error"
         });
+    }
+});
+
+// Pulls data from the table
+app.get("/api/light-data", async (req, res) => {
+    try {
+        const sql = `
+            SELECT light, timestamp
+            FROM arduino_input
+            ORDER BY timestamp ASC
+        `;
+
+        const rows = await query(sql);
+
+        res.json(rows);
+
+    } catch (error) {
+        console.error("Error retrieving light data:", error);
+        res.status(500).json({ message: "Could not retrieve light data" });
     }
 });
 
