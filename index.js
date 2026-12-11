@@ -118,11 +118,13 @@ app.post("/api/sensor", async (req, res) => {
 
     // Back to reading sensor data
     try {
-        await query(sql, [light]);
+        await query(sql, [light, temperature, humidity]);
 
         res.json({
             message: "Sensor data received",
-            light: light
+            light: light,
+            temperature: temperature,
+            humidity: humidity
         });
 
     } catch (error) {
