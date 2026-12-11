@@ -89,7 +89,7 @@ app.post("/api/sensor", async (req, res) => {
     // Insert all three readings
     const sql = `
         INSERT INTO arduino_input
-        (light, temperature, humidity)
+        (light, temp, humidity)
         VALUES (?, ?, ?)
     `;
 
