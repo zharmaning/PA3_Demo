@@ -2,6 +2,11 @@ import express from "express";
 import 'dotenv/config';
 
 const app = express();
+// 
+app.get("/", (req, res) => {
+    res.sendFile(path.join(__dirname, "index.html"));
+});
+
 import mysql from "mysql2/promise";
 let connection = null;
 
@@ -12,7 +17,13 @@ const ALERT_COOLDOWN = 5 * 60 * 1000;
 let lastAlertTime = 0;
 let alertInProgress = false;
 
-import {sendTextMessage} from './twilio.js';
+// import {sendTextMessage} from './twilio.js';
+
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 async function query(sql, params) {
     //Singleton DB connection
@@ -31,29 +42,6 @@ async function query(sql, params) {
 
 app.use(express.json());
 
-// app.post("/api/sensor", async (req, res) => {
-//     console.log("Received body:", req.body);
-
-//     if (!req.body || req.body.lightLevel === undefined) {
-//         return res.status(400).json({
-//             message: "Missing light data",
-//             received: req.body
-//         });
-//     }
-
-//     const light = Number(req.body.lightLevel);
-
-//     if (!Number.isFinite(light)) {
-//         return res.status(400).json({
-//             message: "Invalid light data"
-//         });
-//     }
-
-//     const sql = `
-//         INSERT INTO arduino_input
-//         (light)
-//         VALUES (?)
-//     `;
 app.post("/api/sensor", async (req, res) => {
     console.log("Received body:", req.body);
 
