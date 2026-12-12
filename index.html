@@ -27,7 +27,7 @@
 
                 // Extract timestamps and light levels
                 const timestamps = readings.map(row =>
-                    new Date(row.timestamp).toLocaleString()
+                    new Date(row.time).toLocaleString()
                 );
 
                 const lightLevels = readings.map(row =>

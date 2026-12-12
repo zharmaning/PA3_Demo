@@ -125,9 +125,9 @@ app.post("/api/sensor", async (req, res) => {
 app.get("/api/light-data", async (req, res) => {
     try {
         const sql = `
-            SELECT light, timestamp
+            SELECT light, time
             FROM arduino_input
-            ORDER BY timestamp ASC
+            ORDER BY time ASC
         `;
 
         const rows = await query(sql);
