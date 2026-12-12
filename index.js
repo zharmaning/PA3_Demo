@@ -2,10 +2,10 @@ import express from "express";
 import 'dotenv/config';
 
 const app = express();
-// 
-// app.get("/", (req, res) => {
-//     res.sendFile(path.join(__dirname, "index.html"));
-// });
+
+app.get("/", (req, res) => {
+    res.sendFile(path.join(__dirname, "index.html"));
+});
 
 import mysql from "mysql2/promise";
 let connection = null;
@@ -19,11 +19,11 @@ let connection = null;
 
 // import {sendTextMessage} from './twilio.js';
 
-// import path from "node:path";
-// import { fileURLToPath } from "node:url";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-// const __filename = fileURLToPath(import.meta.url);
-// const __dirname = path.dirname(__filename);
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 async function query(sql, params) {
     //Singleton DB connection
