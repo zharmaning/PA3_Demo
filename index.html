@@ -12,14 +12,82 @@
 <body>
     <h1>Data Gathered</h1>
 
-     <div class="dashboard">
+    <canvas id="lightChart"></canvas>
+
+    <script>
+        async function loadLightData() {
+            try {
+                const response = await fetch("/api/light-data");
+
+                if (!response.ok) {
+                    throw new Error("Failed to retrieve light data");
+                }
+
+                const readings = await response.json();
+
+                // Extract timestamps and light levels
+                const timestamps = readings.map(row =>
+                    new Date(row.timestamp).toLocaleString()
+                );
+
+                const lightLevels = readings.map(row =>
+                    Number(row.light)
+                );
+
+                // Create the chart
+                const lightData = {
+                    labels: timestamps,
+                    datasets: [{
+                        label: "Light Level",
+                        data: lightLevels,
+                        borderColor: "rgba(75, 192, 192, 1)",
+                        backgroundColor: "rgba(75, 192, 192, 0.2)",
+                        borderWidth: 2,
+                        tension: 0.3
+                    }]
+                };
+
+                new Chart(
+                    document.getElementById("lightChart"),
+                    {
+                        type: "line",
+                        data: lightData,
+                        options: {
+                            responsive: true,
+                            scales: {
+                                x: {
+                                    title: {
+                                        display: true,
+                                        text: "Timestamp"
+                                    }
+                                },
+                                y: {
+                                    title: {
+                                        display: true,
+                                        text: "Light Level"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                );
+
+            } catch (error) {
+                console.error("Chart error:", error);
+            }
+        }
+
+        loadLightData();
+    </script>
+
+     <!-- <div class="dashboard">
 
         <div class="chart-container">
             <h2>Light Levels</h2>
             <div class="chart-wrapper">
                 <canvas id="barChart"></canvas>
             </div>
-        </div>
+        </div> -->
 
 </body>
 
